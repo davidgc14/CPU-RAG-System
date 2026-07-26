@@ -1,5 +1,5 @@
 import functions.config # execute basic config before importing other modules
-from functions.embeddings import query_chunks
+from functions.generative_model import answer_question
 from log import create_logger
 
 
@@ -7,5 +7,7 @@ logger = create_logger(__name__)
 
 
 if __name__ == "__main__":
-    query = "Cual es la capital de Australia?"
-    results = query_chunks(query=query, top_k=3)
+    while True:
+        question = input("Ask something to be found in the documents: ")
+        answer = answer_question(question)
+        print(f"\nAnswer: {answer}\n")
