@@ -1,7 +1,7 @@
 from llama_cpp import Llama
 from huggingface_hub import hf_hub_download
-import os
 from .embeddings import query_chunks
+import os
 
 from log import create_logger
 
@@ -42,14 +42,14 @@ def generate_context(question):
         chunk = row["text"]
         context += chunk + "\n"
 
-    logger.debug(f"Context retrieved: \n{context}")
+    logger.debug(f"Context retrieved: \n{context[:50]}...")
     return context
 
 
 
 def answer_question(question, model=llm, max_tokens=128, temperature=0.2):
 
-    logger.debug(f"Starting to process user query: {question}")
+    logger.info(f"User query: {question}")
     context = generate_context(question)
 
     prompt = [{
@@ -77,6 +77,6 @@ def answer_question(question, model=llm, max_tokens=128, temperature=0.2):
 
     answer = response["choices"][0]["message"]["content"]
 
-    logger.debug(f"Response from model generated: {answer}")
+    logger.info(f"Response from generative model: {answer}")
 
     return answer
