@@ -35,4 +35,7 @@ def create_logger(name):
     logger.addHandler(short_handler)
     logger.addHandler(file_handler)
 
+    # Handle Hugging face warning messages
+    logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
+
     return logger
