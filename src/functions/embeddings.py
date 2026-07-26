@@ -12,13 +12,11 @@ logger = create_logger(__name__)
 
 project_root = os.environ['PROJECT_ROOT']
 num_chunks = int(os.environ['NUM_CHUNKS']) 
+cache_dir = os.path.join(project_root, 'cache')
 
 # Load embedding model
-cache_dir = os.path.join(project_root, 'cache')
-if not os.path.exists(cache_dir):
-    logger.error(f"Cache directory '{cache_dir}' does not exist. Please create it and try again.")
-    raise FileNotFoundError(f"Cache directory '{cache_dir}' does not exist. Please create it and try again.")
-
+cache_dir = os.path.join(cache_dir, 'embedding')
+os.makedirs(cache_dir, exist_ok=True)
 
 try:
     model = SentenceTransformer(

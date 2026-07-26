@@ -20,3 +20,7 @@ os.environ['NUM_CHUNKS'] = '3'
 
 # Define embedding model to use
 os.environ['EMBEDDING_MODEL'] = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+
+# Define cache folder
+cache_dir = os.path.join(project_root, 'cache')
+os.makedirs(cache_dir, exist_ok=True)
