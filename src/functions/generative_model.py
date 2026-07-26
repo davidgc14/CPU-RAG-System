@@ -13,22 +13,27 @@ repo_id = os.environ['REPO_ID']
 model_name = os.environ['GENERATIVE_MODEL']
 
 
-model_path = hf_hub_download(
-    repo_id=repo_id,
-    filename=model_name,
-    cache_dir=cache_dir
-)
+try:
+    logger.debug("Downloading generative model or loading from cache.")
+    model_path = hf_hub_download(
+        repo_id=repo_id,
+        filename=model_name,
+        cache_dir=cache_dir
+    )
 
-llm = Llama(
-    model_path=model_path,
-    n_ctx=4096,
-    n_threads=8,
-    verbose=False,
-)
+    llm = Llama(
+        model_path=model_path,
+        n_ctx=4096,
+        n_threads=8,
+        verbose=False,
+    )
+    logger.debug(f"Model {model_name} loaded successfully.")
+except Exception as e:
+    logger.error(f"Unable to load Generative model. Message: {e}")
+    raise "Unable to load models"
 
 
 def generate_context(question):
-
     context = ""
 
     results = query_chunks(question)
@@ -38,14 +43,13 @@ def generate_context(question):
         context += chunk + "\n"
 
     logger.debug(f"Context retrieved: \n{context}")
-
     return context
 
 
 
 def answer_question(question, model=llm, max_tokens=128, temperature=0.2):
 
-    logger.info(f"Starting to process user query: {question}")
+    logger.debug(f"Starting to process user query: {question}")
     context = generate_context(question)
 
     prompt = [{
