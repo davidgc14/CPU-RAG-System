@@ -67,6 +67,7 @@ def load_documents_from_directory():
 
 
 def chunk_strategy(text):
+    logger.debug(f"Chunking strategy: Splitting text into sentences.")
     sentences = text.split('.')
     sentences = [sentence.strip() for sentence in sentences if sentence.strip()]
     return sentences
