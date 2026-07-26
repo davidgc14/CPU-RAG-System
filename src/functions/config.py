@@ -14,6 +14,9 @@ project_root = os.path.dirname(project_root)
 os.environ['PROJECT_ROOT'] = project_root
 logger.debug(f"Project root set to: {project_root}")
 
+# Minimize messages from Hugging face
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+
 
 # Define number of chunks to retrieve for each query
 os.environ['NUM_CHUNKS'] = '3'
