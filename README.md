@@ -1,5 +1,7 @@
 # Dockerized RAG System
 
+Still in development, Dockerization not implemented yet.
+
 This repository contains a Retrieval-Augmented Generation (RAG) system packaged to run with Docker and docker-compose. The system indexes documents, builds embeddings with SentenceTransformers, stores vectors in a FAISS index, and uses a local generative LLM to answer user queries using only retrieved context.
 
 ## Table of contents
