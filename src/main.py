@@ -1,11 +1,25 @@
-# from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer
 from datetime import datetime
+# import pandas as pd
+import numpy as np
+from faiss import IndexFlatIP, normalize_L2
 
+import os
 from log import create_logger
 
 
 logger = create_logger(__name__)
 today = datetime.now().strftime('%Y%m%d')
+
+
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+
+# Load embedding model
+cache_dir = os.path.join(project_root, 'cache')
+model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2', device='cpu', cache_folder=cache_dir, trust_remote_code=True)
+
 
 
 ####################################
@@ -103,3 +117,62 @@ def build_vector_index(texts):
     
 
 
+##################################
+######## QUERY PROCESSING ########
+##################################
+
+def query_index(index, query, top_k=3):
+    """
+    Query the FAISS index with a given text and return the top_k most similar chunks.
+    """
+    query_embedding = model.encode([query], show_progress_bar=False, normalize_embeddings=True)
+    query_embedding = np.array(query_embedding).astype("float32")
+
+    normalize_L2(query_embedding)  # Normalize the query embedding to unit length
+
+    distances, indices = index.search(query_embedding, top_k)
+
+    logger.debug(f"Query: '{query}' returned {len(indices[0])} results.")
+
+    return distances[0], indices[0]
+
+
+def user_loop(index, chunks):
+    """
+    Interactive loop for user to input queries and retrieve similar chunks from the index.
+    """
+    while True:
+        query = input("Enter your query (or type 'exit' to quit): ")
+        if query.lower() == 'exit':
+            logger.debug("User exited the query loop.")
+            break
+
+        distances, indices = query_index(index, query)
+
+        logger.debug(f"Query: '{query}' returned {len(indices)} results.")
+        for i, idx in enumerate(indices):
+            chunk_info = chunks[idx]
+            logger.info(f"{i + 1}. Distance: {distances[i]:.4f}. Filename: {chunk_info['filename']}, Chunk: {chunk_info['chunk'][:50]}...")
+        print("\n")
+
+
+##################################
+########## MAIN WORKFLOW  ########
+##################################
+
+def main():
+    logger.info("Starting application...")
+    documents = load_documents_from_directory()
+    logger.info(f"Loaded {len(documents)} documents.")
+
+    chunks, texts = get_individual_chunks(documents)
+
+    index = build_vector_index(texts)
+    logger.info(f"FAISS index built with {index.ntotal} vectors.")
+
+    user_loop(index, chunks)
+    logger.info("Application finished.")
+
+
+if __name__ == "__main__":
+    main()
