@@ -13,6 +13,7 @@ logger = create_logger(__name__)
 project_root = os.environ['PROJECT_ROOT']
 num_chunks = int(os.environ['NUM_CHUNKS']) 
 cache_dir = os.path.join(project_root, 'cache')
+model_name = os.environ['EMBEDDING_MODEL'] 
 
 # Load embedding model
 cache_dir = os.path.join(cache_dir, 'embedding')
@@ -20,14 +21,14 @@ os.makedirs(cache_dir, exist_ok=True)
 
 try:
     model = SentenceTransformer(
-        os.environ['EMBEDDING_MODEL'], 
+        model_name, 
         device='cpu', 
         cache_folder=cache_dir, 
         trust_remote_code=True, 
     )
-    logger.debug("SentenceTransformer model loaded successfully.")
+    logger.debug(f"Embedding model {model_name} loaded successfully.")
 except Exception as e:
-    logger.error(f"Error loading SentenceTransformer model: {e}")
+    logger.error(f"Error loading SentenceTransformer model {model_name}: {e}")
     raise e
 
 
