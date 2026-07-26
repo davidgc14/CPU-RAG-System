@@ -86,6 +86,6 @@ def query_chunks(query, top_k=num_chunks):
             "filename": chunks[index]['filename'],
             "text": texts[index]
         })
-        logger.debug(f"Result - Distance: {round(distance, 2)}, FileName: {chunks[index]['filename']}, Index: {index}")  # Log first 50 characters of the text
+        logger.debug(f"Result - Distance: {str(round(distance, 2))}, FileName: {chunks[index]['filename']}, Index: {index}, Text: {texts[index][:40]}...") 
     
     return results
