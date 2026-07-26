@@ -17,9 +17,13 @@ project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 # Load embedding model
-cache_dir = os.path.join(project_root, 'cache')
-model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2', device='cpu', cache_folder=cache_dir, trust_remote_code=True)
-
+try:
+    cache_dir = os.path.join(project_root, 'cache')
+    model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2', device='cpu', cache_folder=cache_dir, trust_remote_code=True)
+    logger.debug("SentenceTransformer model loaded successfully.")
+except Exception as e:
+    logger.error(f"Error loading SentenceTransformer model: {e}")
+    raise e
 
 
 ####################################
