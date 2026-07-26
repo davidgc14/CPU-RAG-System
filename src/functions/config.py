@@ -17,3 +17,6 @@ logger.debug(f"Project root set to: {project_root}")
 
 # Define number of chunks to retrieve for each query
 os.environ['NUM_CHUNKS'] = '3'
+
+# Define embedding model to use
+os.environ['EMBEDDING_MODEL'] = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'

@@ -22,7 +22,7 @@ if not os.path.exists(cache_dir):
 
 try:
     model = SentenceTransformer(
-        'paraphrase-multilingual-MiniLM-L12-v2', 
+        os.environ['EMBEDDING_MODEL'], 
         device='cpu', 
         cache_folder=cache_dir, 
         trust_remote_code=True, 
