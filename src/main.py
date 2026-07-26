@@ -78,3 +78,28 @@ def get_individual_chunks(documents):
     return chunks, texts
 
 
+
+##################################
+####### VECTOR PROCESSING ########
+##################################
+
+def build_vector_index(texts):
+    """
+    Generate embeddings for a list of texts using the SentenceTransformer model.
+    """
+    embeddings = model.encode(texts, show_progress_bar=False, normalize_embeddings=True)
+    embeddings = np.array(embeddings).astype("float32")
+
+    logger.debug(f"Generated embeddings for {len(texts)} texts.")
+
+    normalize_L2(embeddings) # Normalize the embeddings to unit length
+
+    index = IndexFlatIP(embeddings.shape[1])  # Using Inner Product (IP)
+    index.add(embeddings)
+
+    logger.debug(f"FAISS index created with {index.ntotal} vectors of dimension {index.d}.")
+
+    return index #, embeddings
+    
+
+
