@@ -7,5 +7,5 @@ logger = create_logger(__name__)
 
 
 if __name__ == "__main__":
-    query = "What is the capital of Australia?"
+    query = "Cual es la capital de Australia?"
     results = query_chunks(query=query, top_k=3)
