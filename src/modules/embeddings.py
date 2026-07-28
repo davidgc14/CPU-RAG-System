@@ -70,7 +70,7 @@ def query_index(index=index, query=None, top_k=None):
 
     distances, indices = index.search(query_embedding, top_k)
 
-    logger.debug(f"Query: '{query}' returned {len(indices[0])} results.")
+    logger.debug(f"User query returned {len(indices[0])} results.")
 
     return distances[0], indices[0]
 
