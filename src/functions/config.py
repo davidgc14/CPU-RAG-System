@@ -1,7 +1,8 @@
-from log import create_logger
+import logging
 import os
 
-logger = create_logger(__name__)
+logger = logging.getLogger(__name__)
+
 
 
 # Define main folder path
