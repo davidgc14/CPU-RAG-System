@@ -23,10 +23,16 @@ def setup_logging():
 
     # Avoid warning messages from AI libraries
     logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
+    logging.getLogger("huggingface_hub.utils._http").setLevel(logging.ERROR)
     logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
+
+    # Avoid HTTP debug messages
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+    logging.getLogger("asyncio").setLevel(logging.WARNING)
 
     # Unify logs from API handler
     for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
         uvicorn_logger = logging.getLogger(logger_name)
-        uvicorn_logger.handlers = [] # Clear format
-        uvicorn_logger.propagate = True # Send log to our handler
+        uvicorn_logger.handlers = [console_handler] # Clear format
+        uvicorn_logger.propagate = False 
