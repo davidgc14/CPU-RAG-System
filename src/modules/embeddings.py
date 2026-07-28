@@ -1,10 +1,10 @@
 import logging
-import os
 
 import numpy as np
 from faiss import IndexFlatIP, normalize_L2
 from sentence_transformers import SentenceTransformer
 
+from config.settings import NUM_CHUNKS, EMBEDDING_MODEL, EMBEDDING_FOLDER
 from .documents_processing import get_chunks_from_documents
 
 
@@ -12,25 +12,16 @@ from .documents_processing import get_chunks_from_documents
 logger = logging.getLogger(__name__)
 
 
-project_root = os.environ['PROJECT_ROOT']
-num_chunks = int(os.environ['NUM_CHUNKS']) 
-cache_dir = os.path.join(project_root, 'cache')
-model_name = os.environ['EMBEDDING_MODEL'] 
-
-# Load embedding model
-cache_dir = os.path.join(cache_dir, 'embedding')
-os.makedirs(cache_dir, exist_ok=True)
-
 try:
     model = SentenceTransformer(
-        model_name, 
+        EMBEDDING_MODEL, 
         device='cpu', 
-        cache_folder=cache_dir, 
+        cache_folder=EMBEDDING_FOLDER, 
         trust_remote_code=True, 
     )
-    logger.debug(f"Embedding model {model_name} loaded successfully.")
+    logger.debug(f"Embedding model {EMBEDDING_MODEL} loaded successfully.")
 except Exception as e:
-    logger.error(f"Error loading SentenceTransformer model {model_name}: {e}")
+    logger.error(f"Error loading SentenceTransformer model {EMBEDDING_MODEL}: {e}")
     raise e
 
 
@@ -75,7 +66,7 @@ def query_index(index=index, query=None, top_k=None):
     return distances[0], indices[0]
 
 
-def query_chunks(query, top_k=num_chunks):
+def query_chunks(query, top_k=NUM_CHUNKS):
     """
     Query the FAISS index and return the top_k most similar chunks along with their distances.
     """

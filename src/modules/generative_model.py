@@ -4,24 +4,19 @@ import os
 from huggingface_hub import hf_hub_download
 from llama_cpp import Llama
 
+from config.settings import GENERATIVE_FOLDER, GENERATIVE_MODEL, GENERATIVE_REPO
 from .embeddings import query_chunks
-
 
 
 logger = logging.getLogger(__name__)
 
 
-cache_dir = os.path.join(os.environ['CACHE_ROOT'], 'LLM')
-repo_id = os.environ['REPO_ID']
-model_name = os.environ['GENERATIVE_MODEL']
-
-
 try:
     logger.debug("Downloading generative model or loading from cache.")
     model_path = hf_hub_download(
-        repo_id=repo_id,
-        filename=model_name,
-        cache_dir=cache_dir
+        repo_id=GENERATIVE_REPO,
+        filename=GENERATIVE_MODEL,
+        cache_dir=GENERATIVE_FOLDER
     )
 
     n_threads = min(os.cpu_count(), 4)
@@ -31,7 +26,7 @@ try:
         n_threads=n_threads,
         verbose=False,
     )
-    logger.debug(f"Model {model_name} loaded successfully.")
+    logger.debug(f"Model {GENERATIVE_MODEL} loaded successfully.")
 except Exception as e:
     logger.error(f"Unable to load Generative model. Message: {e}")
     raise "Unable to load models"

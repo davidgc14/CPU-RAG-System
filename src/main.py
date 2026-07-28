@@ -6,12 +6,11 @@ import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from config.log_config import setup_logging
+from config.log import setup_logging
+from config import settings
 
 setup_logging()
 logger = logging.getLogger(__name__)
-
-import config.env_config  # execute basic config before importing other modules
 
 from modules.generative_model import answer_question
 
