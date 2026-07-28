@@ -1,41 +1,32 @@
 import logging
-import os
-from datetime import datetime
+import sys
 
+def setup_logging():
 
-def create_logger(name):
-    today = datetime.now().strftime('%Y%m%d')
+    formatter = logging.Formatter(
+        '%(asctime)s - %(levelname)s: %(message)s [%(name)s at line %(lineno)d]',
+        datefmt='%Y-%m-%d %H:%M:%S'
+    )
 
-    log_folder = 'logs'
-    log_path = os.path.join(log_folder, f'log_{today}.log')
-    short_log_path = os.path.join(log_folder, f'short_log_{today}.log')
+    # Console Handler
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(logging.DEBUG) # Logs Level
+    console_handler.setFormatter(formatter)
 
-
-    # Create the handlers
-    console_handler = logging.StreamHandler()
-    short_handler = logging.FileHandler(short_log_path)
-    file_handler = logging.FileHandler(log_path)
-
-    # Set the level and format
-    console_handler.setLevel(logging.INFO)
-    short_handler.setLevel(logging.INFO)
-    file_handler.setLevel(logging.DEBUG)
-
+    # Root Logger
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.DEBUG)
     
-    file_formatter = logging.Formatter('%(asctime)s - %(levelname)s: %(message)s [%(name)s at line %(lineno)d]')
-    short_formatter = logging.Formatter('- %(levelname)s - %(message)s')
-    console_handler.setFormatter(short_formatter)
-    short_handler.setFormatter(file_formatter)
-    file_handler.setFormatter(file_formatter)
+    # Create Handler only once
+    if not root_logger.handlers:
+        root_logger.addHandler(console_handler)
 
-    # Create the logger
-    logger = logging.getLogger(name)
-    logger.setLevel(logging.DEBUG)
-    logger.addHandler(console_handler)
-    logger.addHandler(short_handler)
-    logger.addHandler(file_handler)
-
-    # Handle Hugging face warning messages
+    # Avoid warning messages from AI libraries
     logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
+    logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
 
-    return logger
+    # Unify logs from API handler
+    for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        uvicorn_logger = logging.getLogger(logger_name)
+        uvicorn_logger.handlers = [] # Clear format
+        uvicorn_logger.propagate = True # Send log to our handler
