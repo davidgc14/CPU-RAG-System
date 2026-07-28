@@ -1,11 +1,14 @@
-from llama_cpp import Llama
-from huggingface_hub import hf_hub_download
-from .embeddings import query_chunks
+import logging
 import os
 
-from log import create_logger
+from huggingface_hub import hf_hub_download
+from llama_cpp import Llama
 
-logger = create_logger(__name__)
+from .embeddings import query_chunks
+
+
+
+logger = logging.getLogger(__name__)
 
 
 cache_dir = os.path.join(os.environ['CACHE_ROOT'], 'LLM')
@@ -42,7 +45,7 @@ def generate_context(question):
         chunk = row["text"]
         context += chunk + "\n"
 
-    logger.debug(f"Context retrieved: \n{context[:50]}...")
+    # logger.debug(f"Context retrieved: {context[:50]}...")
     return context
 
 

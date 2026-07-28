@@ -1,14 +1,16 @@
-from .documents_processing import get_chunks_from_documents
+import logging
+import os
 
-from sentence_transformers import SentenceTransformer
 import numpy as np
 from faiss import IndexFlatIP, normalize_L2
+from sentence_transformers import SentenceTransformer
 
-import os
-from log import create_logger
+from .documents_processing import get_chunks_from_documents
 
 
-logger = create_logger(__name__)
+
+logger = logging.getLogger(__name__)
+
 
 project_root = os.environ['PROJECT_ROOT']
 num_chunks = int(os.environ['NUM_CHUNKS']) 

@@ -1,10 +1,11 @@
+import logging
 import os
-from log import create_logger
 
-logger = create_logger(__name__)
+logger = logging.getLogger(__name__)
+
+
 
 project_root = os.environ['PROJECT_ROOT'] 
-
 
 
 ####################################
