@@ -1,5 +1,6 @@
 import logging
 from time import time
+start_time = time()
 
 import uvicorn
 from fastapi import FastAPI
@@ -21,6 +22,9 @@ app = FastAPI()
 class Query(BaseModel):
     question: str
 
+end_time = time()
+logger.debug(f"Time needed to start application: {round(end_time - start_time)} sec")
+
 @app.post("/ask")
 def ask(query: Query):
 
@@ -35,4 +39,4 @@ def ask(query: Query):
 
 # Start server
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="0.0.0.0", port=8000, log_config=None)
