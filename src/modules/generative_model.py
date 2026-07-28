@@ -24,10 +24,11 @@ try:
         cache_dir=cache_dir
     )
 
+    n_threads = min(os.cpu_count(), 4)
     llm = Llama(
         model_path=model_path,
         n_ctx=4096,
-        n_threads=8,
+        n_threads=n_threads,
         verbose=False,
     )
     logger.debug(f"Model {model_name} loaded successfully.")
