@@ -1,35 +1,78 @@
-import logging
+from pathlib import Path
 import os
 
-logger = logging.getLogger(__name__)
+
+# ============================================================
+# Project paths
+# ============================================================
+
+def find_project_root(marker="Dockerfile") -> Path:
+    current = Path(__file__).resolve()
+
+    while current != current.parent:
+        if (current / marker).exists():
+            return current
+
+        current = current.parent
+
+    raise RuntimeError(
+        f"Could not find project root using marker {marker}"
+    )
+
+PROJECT_ROOT = find_project_root()
+
+SRC_ROOT = PROJECT_ROOT / "src"
+
+MODELS_ROOT = PROJECT_ROOT / "models"
+
+DOCUMENTS_ROOT = PROJECT_ROOT / "documents"
+
+VECTOR_STORE_ROOT = PROJECT_ROOT / "vectors"
 
 
+# ============================================================
+# Hugging Face configuration
+# ============================================================
 
-# Define main folder path
-project_root = os.path.abspath(__file__)
-while not os.path.basename(project_root) == 'src':
-    project_root = os.path.dirname(project_root)
-project_root = os.path.dirname(project_root)
-
-
-os.environ['PROJECT_ROOT'] = project_root
-logger.debug(f"Project root set to: {project_root}")
-
-# Minimize messages from Hugging face
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 
+# ============================================================
+# Embedding model
+# ============================================================
 
-# Define number of chunks to retrieve for each query
-os.environ['NUM_CHUNKS'] = '3'
+EMBEDDING_FOLDER = MODELS_ROOT / "embedding"
 
-# Define embedding model to use
-os.environ['EMBEDDING_MODEL'] = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL",
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+)
 
-# Define generative model parameters
-os.environ['REPO_ID'] = "bartowski/Qwen2.5-3B-Instruct-GGUF"
-os.environ['GENERATIVE_MODEL'] = "Qwen2.5-3B-Instruct-Q4_K_M.gguf"
 
-# Define cache folder
-cache_dir = os.path.join(project_root, 'cache')
-os.environ['CACHE_ROOT'] = cache_dir
-os.makedirs(cache_dir, exist_ok=True)
+# ============================================================
+# Generative model
+# ============================================================
+
+GENERATIVE_FOLDER = MODELS_ROOT / "LLM"
+
+GENERATIVE_REPO = os.getenv(
+    "GENERATIVE_REPO",
+    "bartowski/Qwen2.5-3B-Instruct-GGUF"
+)
+
+
+GENERATIVE_MODEL = os.getenv(
+    "GENERATIVE_MODEL",
+    "Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+)
+
+
+# ============================================================
+# RAG parameters
+# ============================================================
+
+NUM_CHUNKS = int(
+    os.getenv(
+        "NUM_CHUNKS",
+        "3"
+    )
+)
