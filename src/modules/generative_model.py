@@ -45,7 +45,7 @@ def generate_context(question):
         chunk = row["text"]
         context += chunk + "\n"
 
-    logger.debug(f"Context retrieved: \n{context[:50]}...")
+    logger.debug(f"Context retrieved: {context[:50]}...")
     return context
 
 
