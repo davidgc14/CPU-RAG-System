@@ -1,15 +1,19 @@
+import logging
 from time import time
+
+import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel
-import uvicorn
-import logging
-from log_config import setup_logging
+
+from config.log_config import setup_logging
 
 setup_logging()
 logger = logging.getLogger(__name__)
 
-import functions.config # execute basic config before importing other modules
-from functions.generative_model import answer_question
+import config.env_config  # execute basic config before importing other modules
+
+from modules.generative_model import answer_question
+
 
 
 app = FastAPI()
