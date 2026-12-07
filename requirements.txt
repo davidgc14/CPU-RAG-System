@@ -1,5 +1,5 @@
 # ── PyTorch CPU-only (sin reemplazar el índice principal de PyPI) ──
---extra-index-url [https://download.pytorch.org/whl/cpu](https://download.pytorch.org/whl/cpu)
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.13.0
 
 # ── LLM local en CPU ───────────────────────────────────────────
