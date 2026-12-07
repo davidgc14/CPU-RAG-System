@@ -1,4 +1,15 @@
 import streamlit as st
+from pathlib import Path
+import os
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+os.environ["PROJECT_ROOT"] = str(PROJECT_ROOT)
+
+for path in (str(PROJECT_ROOT), str(PROJECT_ROOT / "src")):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
 
 st.set_page_config(
     page_title="Privacy-First RAG — David García Curbelo",
@@ -9,7 +20,7 @@ st.set_page_config(
 # ------------------------------------------------------------------
 # Carga de modelos (una vez por proceso)
 # ------------------------------------------------------------------
-with st.spinner("Loading models — first load can take 30-60 seconds…"):
+with st.spinner("Loading models — first load can take up to 30 seconds…"):
     from src.modules.generative_model import answer_question
 
 # ------------------------------------------------------------------
