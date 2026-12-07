@@ -11,9 +11,9 @@ from .embeddings import query_chunks
 logger = logging.getLogger(__name__)
 
 
-cache_dir = os.path.join(os.environ['CACHE_ROOT'], 'LLM')
-repo_id = os.environ['REPO_ID']
-model_name = os.environ['GENERATIVE_MODEL']
+cache_dir = os.path.join(os.getenv('CACHE_ROOT', '/tmp/cache'), 'LLM')
+repo_id = os.getenv('REPO_ID', 'TheBloke/Qwen2.5-0.5B-Instruct-GGUF')
+model_name = os.getenv('GENERATIVE_MODEL', 'qwen2.5-0.5b-instruct-q4_k_m.gguf')
 
 
 try:
@@ -27,33 +27,26 @@ try:
     llm = Llama(
         model_path=model_path,
         n_ctx=4096,
-        n_threads=8,
+        n_threads=2,
         verbose=False,
     )
     logger.debug(f"Model {model_name} loaded successfully.")
 except Exception as e:
     logger.error(f"Unable to load Generative model. Message: {e}")
-    raise "Unable to load models"
+    raise RuntimeError(f"Unable to load generative model: {e}") from e
+
 
 
 def generate_context(question):
-    context = ""
-
     results = query_chunks(question)
-
-    for row in results:
-        chunk = row["text"]
-        context += chunk + "\n"
-
-    # logger.debug(f"Context retrieved: {context[:50]}...")
-    return context
+    context = "\n".join(row["text"] for row in results)
+    return context, results
 
 
-
-def answer_question(question, model=llm, max_tokens=128, temperature=0.2):
-
+def answer_question(question, model=llm, max_tokens=128, temperature=0.2,
+                    return_sources=False):
     logger.info(f"User query: {question}")
-    context = generate_context(question)
+    context, results = generate_context(question)
 
     prompt = [{
         "role": "system",
@@ -65,21 +58,27 @@ def answer_question(question, model=llm, max_tokens=128, temperature=0.2):
             "If the answer is not in the context, reply exactly:\n"
             "\"I don't have enough information to answer this question.\""
         )
-        },
-        {
-            "role": "user",
-            "content": f"Context:\n{context}\n\nQuestion:\n{question}"
-        }
-    ]
+    }, {
+        "role": "user",
+        "content": f"Context:\n{context}\n\nQuestion:\n{question}"
+    }]
 
     response = model.create_chat_completion(
-            messages=prompt,
-            max_tokens=max_tokens,
-            temperature=temperature,
-        )
-
+        messages=prompt, max_tokens=max_tokens, temperature=temperature,
+    )
     answer = response["choices"][0]["message"]["content"]
-
     logger.info(f"Response from generative model: {answer}")
 
+    if return_sources:
+        return {
+            "answer": answer,
+            "sources": [
+                {
+                    "filename": r["filename"],
+                    "distance": float(r["distance"]),
+                    "text": r["text"],
+                }
+                for r in results
+            ],
+        }
     return answer

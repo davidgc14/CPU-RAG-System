@@ -12,10 +12,13 @@ from .documents_processing import get_chunks_from_documents
 logger = logging.getLogger(__name__)
 
 
-project_root = os.environ['PROJECT_ROOT']
-num_chunks = int(os.environ['NUM_CHUNKS']) 
-cache_dir = os.path.join(project_root, 'cache')
-model_name = os.environ['EMBEDDING_MODEL'] 
+project_root = os.getenv('PROJECT_ROOT', os.getcwd())
+num_chunks = int(os.getenv('NUM_CHUNKS', '4'))
+model_name = os.getenv(
+    'EMBEDDING_MODEL',
+    'sentence-transformers/multilingual-e5-small',
+)
+cache_dir = os.path.join(project_root, 'cache') 
 
 # Load embedding model
 cache_dir = os.path.join(cache_dir, 'embedding')
@@ -31,7 +34,7 @@ try:
     logger.debug(f"Embedding model {model_name} loaded successfully.")
 except Exception as e:
     logger.error(f"Error loading SentenceTransformer model {model_name}: {e}")
-    raise e
+    raise RuntimeError(f"Unable to load generative model: {e}") from e
 
 
 ##################################
