@@ -1,3 +1,14 @@
+# ── PyTorch CPU-only (evita descargar CUDA/NVIDIA) ──────────────
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.2+cpu
+# Si 2.2.2 no está disponible para tu versión de Python, prueba:
+# torch==2.8.0+cpu
+
+# ── llama-cpp-python: usar wheel precompilado para CPU ──────────
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama_cpp_python==0.3.38
+
+# ── Resto de dependencias ───────────────────────────────────────
 altair==6.3.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -7,9 +18,6 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
 cloudpickle==3.1.3
-cuda-bindings==13.5.0
-cuda-pathfinder==1.9.1
-cuda-toolkit==13.0.3.0
 diskcache==5.6.3
 faiss-cpu==1.16.1
 fastapi==0.165.2
@@ -26,7 +34,6 @@ Jinja2==3.1.6
 joblib==1.6.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-llama_cpp_python==0.3.38
 markdown-it-py==4.3.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
@@ -34,21 +41,6 @@ mpmath==1.3.0
 narwhals==2.30.0
 networkx==3.7
 numpy==2.5.5
-nvidia-cublas==13.1.1.3
-nvidia-cuda-cupti==13.0.85
-nvidia-cuda-nvrtc==13.0.88
-nvidia-cuda-runtime==13.0.96
-nvidia-cudnn-cu13==9.20.0.48
-nvidia-cufft==12.0.0.61
-nvidia-cufile==1.15.1.6
-nvidia-curand==10.4.0.35
-nvidia-cusolver==12.0.4.66
-nvidia-cusparse==12.6.3.3
-nvidia-cusparselt-cu13==0.8.1
-nvidia-nccl-cu13==2.29.7
-nvidia-nvjitlink==13.5.37
-nvidia-nvshmem-cu13==3.4.5
-nvidia-nvtx==13.0.85
 opentelemetry-api==1.46.1
 packaging==26.4
 pandas==3.1.2
@@ -79,10 +71,8 @@ streamlit==1.68.0
 sympy==1.14.0
 threadpoolctl==3.6.0
 tokenizers==0.22.2
-torch==2.13.0
 tqdm==4.69.1
 transformers==5.14.1
-triton==3.7.1
 typer==0.27.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
