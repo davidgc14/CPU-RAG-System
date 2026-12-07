@@ -16,7 +16,7 @@ project_root = os.getenv('PROJECT_ROOT', os.getcwd())
 num_chunks = int(os.getenv('NUM_CHUNKS', '4'))
 model_name = os.getenv(
     'EMBEDDING_MODEL',
-    'sentence-transformers/multilingual-e5-small',
+    'intfloat/multilingual-e5-small',
 )
 cache_dir = os.path.join(project_root, 'cache') 
 
