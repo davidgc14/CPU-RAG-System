@@ -1,11 +1,9 @@
-# ── PyTorch CPU-only (evita descargar CUDA/NVIDIA) ──────────────
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.2.2+cpu
-# Si 2.2.2 no está disponible para tu versión de Python, prueba:
-# torch==2.8.0+cpu
+# ── PyTorch CPU-only ────────────────────────────────────────────
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0
 
 # ── llama-cpp-python: usar wheel precompilado para CPU ──────────
---extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+# --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 llama_cpp_python==0.3.38
 
 # ── Resto de dependencias ───────────────────────────────────────
