@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 cache_dir = os.path.join(os.getenv('CACHE_ROOT', '/tmp/cache'), 'LLM')
-repo_id = os.getenv('REPO_ID', 'TheBloke/Qwen2.5-0.5B-Instruct-GGUF')
+repo_id = os.getenv('REPO_ID', 'Qwen/Qwen2.5-0.5B-Instruct-GGUF')
 model_name = os.getenv('GENERATIVE_MODEL', 'qwen2.5-0.5b-instruct-q4_k_m.gguf')
 
 
