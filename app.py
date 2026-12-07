@@ -10,7 +10,7 @@ st.set_page_config(
 # Carga de modelos (una vez por proceso)
 # ------------------------------------------------------------------
 with st.spinner("Loading models — first load can take 30-60 seconds…"):
-    from modules.generative_model import answer_question
+    from src.modules.generative_model import answer_question
 
 # ------------------------------------------------------------------
 # Cabecera
