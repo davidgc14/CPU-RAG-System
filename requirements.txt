@@ -1,12 +1,9 @@
-# ── PyTorch CPU-only (sin reemplazar el índice principal de PyPI) ──
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.13.0
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 
-# ── LLM local en CPU ───────────────────────────────────────────
-# Evita fijar una versión inexistente o sin wheel para tu versión de Python
+torch==2.13.0
 llama-cpp-python>=0.2.90
 
-# ── Resto de dependencias ───────────────────────────────────────
 altair==6.3.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
