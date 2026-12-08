@@ -2,12 +2,13 @@ import streamlit as st
 from pathlib import Path
 import os
 import sys
-import logging
 
-from src.config.log_config import setup_logging
+# import logging
 
-setup_logging()
-logger = logging.getLogger(__name__)
+# from src.config.log_config import setup_logging
+
+# setup_logging()
+# logger = logging.getLogger(__name__)
 
 import src.config.env_config  # execute basic config before importing other modules
 
