@@ -1,0 +1,62 @@
+FAKE CORPORATION LIMITED — MINUTES OF THE BOARD OF DIRECTORS
+Meeting: Q3 FY2026 regular meeting
+Date: 22 October 2026
+Time: 09:00 to 11:30 NZDT
+Location: Level 12, 45 Queen Street, Auckland, and via video conference
+Present: Chair (Rachel Nguyen), CEO (Michael Taufale), CFO (Sanjay Mehta),
+Independent Director (Fiona Campbell), Independent Director (David Park)
+Apologies: None.
+Secretary: Company Secretary (Claire Bennett)
+
+1. MINUTES OF THE PREVIOUS MEETING
+The minutes of the Q2 FY2026 meeting held on 23 July 2026 were confirmed as a true and
+accurate record.
+
+2. FINANCIAL REPORT
+The CFO presented the Q3 FY2026 results. Revenue for the quarter was NZD 9.8 million,
+up 14% on Q3 FY2025. Annual recurring revenue at 30 September 2026 was NZD 38.2
+million. Gross margin was 74%. Headcount at quarter end was 214, with 132 in
+engineering, 31 in sales, 24 in customer success, and 27 in operations and finance. Cash
+runway was 26 months at the current burn rate of NZD 1.3 million per month.
+
+3. DATA INCIDENT UPDATE
+The Board noted the report on the data incident of 3 August 2026, in which a
+misconfigured storage bucket exposed 1,840 customer records for approximately 6 hours.
+The Office of the Privacy Commissioner was notified within 72 hours. Affected clients
+were notified within 48 hours. The Board expressed concern that the incident occurred
+despite the controls in the Data Protection Policy and requested a follow-up report at the
+Q4 meeting.
+
+4. CONTRACT RENEWAL — SOUTHERN CROSS HEALTH
+The Board approved the renewal of the Master Services Agreement with Southern Cross
+Health Limited (contract reference FC-MSA-2024-0117) for a further 24 months from
+1 April 2027, at a 4% increase on the current annual fee of NZD 480,000. The CFO noted
+that the service credit framework in the current agreement will carry over to the renewal
+without change.
+
+5. PROCUREMENT POLICY UPDATE
+The Board approved version 2.3 of the Procurement and Vendor Management Policy, which
+takes effect on 1 March 2026. The main changes were the addition of a formal tender
+requirement for purchases above NZD 50,000 and the introduction of annual vendor
+performance reviews for suppliers with spend above NZD 100,000.
+
+6. APPOINTMENT OF NEW CHIEF FINANCIAL OFFICER
+The Board resolved to appoint Priya Desai as Chief Financial Officer, effective
+1 February 2027, replacing Sanjay Mehta who will retire at the end of January 2027.
+Priya Desai's remuneration package will be NZD 320,000 per annum plus a performance
+bonus of up to 20% of base salary.
+
+7. EMPLOYEE SHARE SCHEME
+The Board approved the establishment of an employee share scheme covering up to 15%
+of the company's issued shares. The scheme will be administered by the People and
+Culture Committee and will be open to employees with at least 12 months of service.
+
+8. OTHER BUSINESS
+The Board noted the appointment of Aroha Whitfield as Data Protection Officer, effective
+15 September 2026, following the retirement of the previous DPO.
+
+9. NEXT MEETING
+The next regular meeting will be held on 21 January 2027.
+
+Signed: Rachel Nguyen, Chair
+Date: 22 October 2026

@@ -1,0 +1,50 @@
+FAKE CORPORATION LIMITED — PROCUREMENT AND VENDOR MANAGEMENT POLICY
+Version 2.3 — Effective 1 March 2026
+Owner: Finance and Operations
+Approved by: Chief Financial Officer
+
+1. PURPOSE
+This policy sets out the rules for purchasing goods and services, engaging suppliers, and
+managing vendor relationships. It applies to all employees and contractors with
+procurement responsibilities.
+
+2. APPROVAL THRESHOLDS
+Purchases below NZD 5,000: approval by the budget holder.
+Purchases between NZD 5,000 and NZD 50,000: approval by the relevant director and at
+least 3 written quotes.
+Purchases above NZD 50,000: formal tender process, approval by the Chief Financial
+Officer, and legal review of the contract.
+Purchases above NZD 250,000: approval by the Board.
+
+3. PREFERRED SUPPLIER LIST
+The preferred supplier list is maintained by Finance and reviewed annually. Current
+preferred suppliers include AWS (primary cloud), Microsoft Azure (secondary cloud),
+GitHub, Atlassian, JetBrains, Employment Hero (HR and payroll), Xero (accounting),
+and Bell Gully (legal, NZ) and MinterEllison (legal, Australia).
+
+4. CONFLICTS OF INTEREST
+All employees involved in procurement must declare any personal or financial interest in
+a prospective supplier. Declarations are recorded in the conflicts register maintained by
+the Company Secretary. A conflicted employee must recuse themselves from the
+procurement decision.
+
+5. CONTRACT REVIEW
+All contracts above NZD 100,000 require review by the legal team before signature.
+Contracts with a term longer than 24 months require review by the Chief Financial
+Officer regardless of value. All contracts must include a termination for convenience
+clause unless an exception is approved by the CFO.
+
+6. VENDOR DUE DILIGENCE
+New vendors that will process personal data must complete a security questionnaire and
+be reviewed by the Data Protection Officer. Vendors with access to production systems
+must provide evidence of ISO 27001 certification or equivalent.
+
+7. VENDOR PERFORMANCE REVIEW
+Suppliers with annual spend above NZD 100,000 are reviewed annually by the
+relationship owner. Reviews cover performance, risk, and value for money. Results are
+reported to the Finance and Risk Committee.
+
+8. PAYMENT
+Invoices must reference a valid purchase order. Payment terms are net 30 unless
+otherwise agreed in writing. Early payment discounts should be taken where the discount
+exceeds the company's cost of capital.

@@ -1,0 +1,51 @@
+FAKE CORPORATION LIMITED — MASTER SERVICES AGREEMENT
+Contract reference: FC-MSA-2024-0117
+Client: Southern Cross Health Limited
+Effective date: 1 April 2024
+Initial term: 36 months (expires 31 March 2027)
+
+1. SERVICES
+Fake Corporation will provide the CloudCare analytics platform, including the production
+API, the clinician dashboard and standard support, as described in Schedule A. The
+platform will be hosted in the AWS ap-southeast-2 region (Sydney).
+
+2. FEES
+Annual subscription fee: NZD 480,000, invoiced quarterly in advance.
+Payment terms: 30 days from invoice date. Late payments accrue interest at 1.5% per
+month. Overage fees for API calls above 40 million per month are billed at NZD 0.35 per
+additional 1,000 calls.
+
+3. SERVICE LEVELS
+Monthly uptime commitment: 99.95% for the production API, measured over each calendar
+month in UTC. Scheduled maintenance is excluded from downtime if notified at least 48
+hours in advance and does not exceed 4 hours per month.
+
+4. SERVICE CREDITS
+If monthly availability falls below 99.95%, the client is entitled to:
+- 99.50% to 99.95%: credit of 5% of the monthly fee.
+- 99.00% to 99.50%: credit of 15% of the monthly fee.
+- Below 99.00%: credit of 30% of the monthly fee.
+Credits must be claimed in writing within 45 days of the affected month and are the
+client's sole remedy for availability failures.
+
+5. DATA AND SECURITY
+Client data will be processed in accordance with Fake Corporation's Data Protection
+Policy. The client may request an annual security audit, with 30 days written notice, at
+the client's cost. Fake Corporation will notify the client of any confirmed personal data
+breach within 48 hours of confirmation.
+
+6. TERMINATION
+Either party may terminate for material breach with 30 days written notice and an
+opportunity to cure. The client may terminate for convenience after the initial term with
+120 days written notice. On termination, Fake Corporation will return all client data in
+CSV format within 30 days and delete operational copies within 90 days, subject to
+retention obligations described in the Data Protection Policy.
+
+7. INSURANCE AND LIABILITY
+Fake Corporation maintains professional indemnity insurance of NZD 5 million and cyber
+liability insurance of NZD 3 million. The aggregate liability under this agreement is
+capped at the fees paid in the 12 months preceding the claim.
+
+8. GOVERNING LAW
+This agreement is governed by New Zealand law. Disputes will be resolved by arbitration
+in Wellington under the Arbitration Act 1996.

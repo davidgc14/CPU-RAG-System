@@ -1,0 +1,60 @@
+FAKE CORPORATION LIMITED — DATA PROTECTION AND PRIVACY POLICY
+Version 5.0 — Effective 15 September 2026
+Owner: Office of the Data Protection Officer
+Approved by: Board of Directors
+
+1. SCOPE
+This policy applies to all personal data processed by Fake Corporation, including
+customer data, employee data, and data processed on behalf of clients under service
+agreements.
+
+2. LAWFUL BASIS
+Fake Corporation processes personal data under contract performance, legal obligation,
+legitimate interest, and consent. Special category data is processed only with explicit
+consent or where a substantial public interest applies.
+
+3. DATA RETENTION
+Customer personal data: retained for the duration of the contract and, after termination,
+only for as long as required by law or for the establishment or defence of legal claims,
+up to a maximum of 7 years.
+Employee records: retained for 6 years after the end of employment.
+Applicant records: retained for 12 months after the recruitment decision.
+Marketing consent records: retained for 3 years after the last interaction.
+Backup copies: expire within 35 days in line with the backup cycle.
+
+4. ENCRYPTION AND ACCESS
+Data at rest is encrypted with AES-256. Data in transit uses TLS 1.2 or higher. Production
+access is restricted to authorised engineers using hardware multi-factor authentication
+and just-in-time elevation that expires after 8 hours.
+
+5. BREACH NOTIFICATION
+A confirmed personal data breach must be reported to the Office of the Privacy
+Commissioner (New Zealand) within 72 hours where it is likely to result in serious harm.
+Affected individuals must be notified without undue delay. For clients in Australia, the
+Notifiable Data Breaches scheme applies and notification must be made to the OAIC as
+soon as practicable. Internally, all suspected breaches must be reported to the Data
+Protection Officer within 1 hour of discovery.
+
+6. DATA PROTECTION OFFICER
+Name: Aroha Whitfield.
+Email: dpo@fakecorporation.example.
+The DPO reports directly to the Board and has independent authority over data
+protection matters.
+
+7. SUBPROCESSORS
+Current subprocessors: AWS (hosting), Cloudflare (CDN and WAF), Datadog
+(observability), Sentry (error tracking), PagerDuty (alerting), Xero (accounting),
+HubSpot (CRM). Clients are notified 30 days before any new subprocessor is added and
+may object on reasonable data protection grounds.
+
+8. TRAINING AND AUDIT
+All staff complete data protection training at induction and annually thereafter.
+Internal audits are conducted annually. External audits are conducted every 2 years. The
+most recent external audit was completed on 10 June 2026 by Kestrel Assurance with no
+major findings.
+
+9. INTERNATIONAL TRANSFERS
+Transfers outside New Zealand are permitted only to jurisdictions with adequate
+protection or under standard contractual clauses approved by the DPO. The primary
+hosting region is AWS ap-southeast-2 (Sydney); secondary backups are stored in
+ap-southeast-4 (Melbourne).
