@@ -2,6 +2,14 @@ import streamlit as st
 from pathlib import Path
 import os
 import sys
+import logging
+
+from src.config.log_config import setup_logging
+
+setup_logging()
+logger = logging.getLogger(__name__)
+
+import src.config.env_config  # execute basic config before importing other modules
 
 # set_page_config DEBE ser la primera llamada a Streamlit
 st.set_page_config(
