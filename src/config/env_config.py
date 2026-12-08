@@ -23,11 +23,11 @@ os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 os.environ['NUM_CHUNKS'] = '3'
 
 # Define embedding model to use
-os.environ['EMBEDDING_MODEL'] = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+os.environ['EMBEDDING_MODEL'] = 'intfloat/multilingual-e5-small'
 
 # Define generative model parameters
-os.environ['REPO_ID'] = "bartowski/Qwen2.5-3B-Instruct-GGUF"
-os.environ['GENERATIVE_MODEL'] = "Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+os.environ['REPO_ID'] = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
+os.environ['GENERATIVE_MODEL'] = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 
 # Define cache folder
 cache_dir = os.path.join(project_root, 'cache')
