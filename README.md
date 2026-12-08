@@ -1,93 +1,194 @@
-# Dockerized RAG System
+# Privacy-First RAG System
 
-Still in development, Dockerization not implemented yet.
+A retrieval-augmented generation system that runs entirely locally on CPU. The system indexes plain-text documents, builds embeddings with SentenceTransformers, stores vectors in a FAISS index, and uses a local GGUF LLM to answer queries using only the retrieved context. No external API calls are made, and no data leaves the machine. Everything with less than 1GB of RAM.
 
-This repository contains a Retrieval-Augmented Generation (RAG) system packaged to run with Docker and docker-compose. The system indexes documents, builds embeddings with SentenceTransformers, stores vectors in a FAISS index, and uses a local generative LLM to answer user queries using only retrieved context.
+**Live demo:** [https://cpu-rag-system.streamlit.app/](https://cpu-rag-system.streamlit.app/)
 
 ## Table of contents
 
-- Requirements
-- Quick start (installation & run)
-- Configuration and environment variables
-- Models and cache
-- Running the application (interactive)
-- Logs
-- Troubleshooting
+- [Overview](#overview)
+- [Features](#features)
+- [Project structure](#project-structure)
+- [Requirements](#requirements)
+- [Quick start (local)](#quick-start-local)
+- [Deployment (Streamlit Community Cloud)](#deployment-streamlit-community-cloud)
+- [Configuration and environment variables](#configuration-and-environment-variables)
+- [Models and cache](#models-and-cache)
+- [Documents (corpus)](#documents-corpus)
+- [Interfaces](#interfaces)
+- [Guardrails](#guardrails)
+- [Logs](#logs)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap](#roadmap)
+
+## Overview
+
+The pipeline is straightforward:
+
+1. Plain-text documents in `documents/` are split into chunks.
+2. Each chunk is embedded with a SentenceTransformers model and normalised.
+3. The vectors are added to a FAISS index (`IndexFlatIP`).
+4. At query time, the question is embedded with the same model, the top `NUM_CHUNKS` most similar chunks are retrieved, and the chunks are passed to the local LLM as context.
+5. The LLM is instructed to answer using *only* the retrieved context.
+
+The primary interface is a Streamlit web app. A FastAPI module and a small CLI are also included for programmatic access and testing.
+
+## Features
+
+- **Fully offline.** Local embeddings and a local GGUF model; no external API calls.
+- **CPU-only.** Runs on free-tier hosting; no GPU required.
+- **Grounded answers.** The model is constrained to the retrieved context and instructed to refuse when the answer is not present.
+- **Source attribution.** Retrieved chunks are shown alongside the answer with similarity scores.
+- **Multilingual embeddings.** `paraphrase-multilingual-MiniLM-L12-v2` covers 50+ languages.
+- **Suggested questions.** The Streamlit UI offers one-click sample questions adapted to the current corpus.
+- **Configurable via environment variables** set in `src/config/env_config.py`.
+
+## Project structure
+
+```
+CPU-RAG-System/
+├── app.py                       # Streamlit app (primary interface)                    
+├── requirements.txt
+├── packages.txt                 # System packages (Streamlit Cloud)
+├── documents/                   # Plain .txt corpus
+│   ├── text-1.txt
+│   ├── text-2.txt
+│   └── ...
+├── cache/                       # Model cache (gitignored)
+├── logs/                        # Legacy; not used by the current logger
+└── src/
+    ├── config/
+    │   ├── env_config.py        # Env vars and paths
+    │   └── log_config.py        # Console logging setup
+    ├── modules/
+    │   ├── documents_processing.py
+    │   ├── embeddings.py
+    │   └── generative_model.py
+    └── main.py                  # CLI entry point (optional)
+```
 
 ## Requirements
 
-- Docker and docker-compose installed on the host.
-- Internet access for the first run to download models and dependencies (unless models are pre-cached).
-- Sufficient disk space (several GB) for model caches.
+- Python 3.11.
+- ~1 GB of RAM for the reduced public demo (more with larger models or corpora).
+- ~1.5 GB of disk for the model cache on first run (GGUF + embeddings).
 
 ## Quick start
 
-1. Clone the repository or copy the project to your machine.
-2. Build the containers:
-
 ```bash
-docker-compose build
+# 1. Clone the repository
+git clone https://github.com/davidgc14/CPU-RAG-System.git
+cd CPU-RAG-System
+
+# 2. Create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Add your documents
+#    Place plain .txt files in documents/ (sample corpus is already included).
+
+# 5. Run the Streamlit app
+streamlit run app.py
 ```
 
-3. Start the services:
+The app will be available at `http://localhost:8501`. On first run, the embeddings model and the GGUF model are downloaded to `cache/`. This can take a few minutes depending on network speed.
 
-```bash
-docker-compose up
-```
-
-The first run will download required models and install dependencies inside the containers. This may take several minutes depending on network speed and machine resources.
 
 ## Configuration and environment variables
 
-Most runtime settings are controlled through environment variables defined in the project's configuration code or docker-compose. Key variables used by the code:
+All runtime settings are set in `src/config/env_config.py`, which is imported once at startup. The defaults are:
 
-- PROJECT_ROOT: auto-detected project root in the container.
-- CACHE_ROOT: base folder for model caches (set by config module).
-- NUM_CHUNKS: number of top chunks to retrieve per query (default: 3).
-- EMBEDDING_MODEL: HF model ID used for embeddings (default: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2).
-- REPO_ID / GENERATIVE_MODEL: identifiers/filenames used to load the generative LLM from cache or Hugging Face Hub.
+| Variable | Default | Purpose |
+|---|---|---|
+| `PROJECT_ROOT` | auto-detected | Project root directory |
+| `CACHE_ROOT` | `PROJECT_ROOT/cache` | Model cache directory |
+| `NUM_CHUNKS` | `3` | Number of chunks retrieved per query |
+| `EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | Hugging Face embeddings model |
+| `REPO_ID` | `Qwen/Qwen2.5-0.5B-Instruct-GGUF` | HF repo containing the GGUF file |
+| `GENERATIVE_MODEL` | `qwen2.5-0.5b-instruct-q4_k_m.gguf` | GGUF filename to load |
+| `HF_HUB_DISABLE_PROGRESS_BARS` | `1` | Silences Hugging Face download bars |
 
-Check src/functions/config.py for current defaults and adjust via docker-compose environment entries if needed.
+To override a value, edit `src/config/env_config.py` directly. The configuration module does not read from `.env` or from `st.secrets`, so the file is the single source of truth.
 
 ## Models and cache
 
-Downloaded models and related cache files are stored under the cache directory inside the project (CACHE_ROOT). Docker volumes defined in docker-compose map those folders to host paths so models persist between runs and avoid re-downloading.
+- **Embeddings:** `intfloat/multilingual-e5-small` (multilingual, ~470 MB on disk).
+- **Generative model:** `Qwen/Qwen2.5-0.5B-Instruct-GGUF`, file `qwen2.5-0.5b-instruct-q4_k_m.gguf` (~1 GB).
+- **Cache location:** `cache/` inside the project root. The folder is created automatically on first run.
+- **Persistence:** on local runs, the cache persists between executions. On Streamlit Cloud, the filesystem is ephemeral and models are re-downloaded on every cold start.
 
-Typical behavior:
+To clear the cache and force a re-download, stop the app and delete the `cache/` directory.
 
-- When a model is already present in the cache folder, the service will load it from disk.
-- On first execution (or after removing cache), models and dependencies are downloaded into the cache folder.
+## Documents (corpus)
 
-To clear cached models, stop the containers and remove the mapped cache directory on the host (for example ./cache). On next start the system will re-download required models.
+- Place plain `.txt` files in `documents/`. The project reads all `*.txt` files at startup, chunks them, embeds them, and builds the FAISS index in memory.
+- The repository ships with a sample corpus of **Fake Corporation Limited**, a fictional company. The five documents are business-legal and administrative artefacts designed to exercise the RAG on multi-document reasoning:
+  - `text-1.txt` — Employee handbook excerpt.
+  - `text-2.txt` — Master Services Agreement with a client.
+  - `text-3.txt` — Data Protection and Privacy Policy.
+  - `text-4.txt` — Procurement and Vendor Management Policy.
+  - `text-5.txt` — Board meeting minutes.
 
-## Running the application (interactive)
+To use your own corpus, replace the contents of `documents/` and restart the app. The index is rebuilt from scratch on every process start.
 
-Inside the running container the project provides an interactive CLI (src/main.py). It prompts for a question, retrieves relevant document chunks from the FAISS index, and queries the local LLM with the retrieved context.
+## Interfaces
 
-Typical flow:
+### Streamlit UI (primary)
 
-1. Ensure you have text documents to index in the documents/ folder (container path: PROJECT_ROOT/documents). The project reads \*.txt files from that folder.
-2. Start the container (docker-compose up). The index and embeddings are created at startup.
-3. Attach to the container or use the service's console. The main process prompts:
+```bash
+streamlit run app.py
+```
 
-   Ask something to be found in the documents (or type exit):
+The app shows suggested questions (chips), a free-text input, and the answer with its retrieved sources. 
 
-4. Type a query and press Enter. Type exit to quit.
+### FastAPI (optional)
 
-Note: The system enforces that the LLM uses ONLY the provided context. If the answer is not present in the retrieved context, the model is instructed to reply exactly: "I don't have enough information to answer this question.".
+`main.py` exposes a single endpoint:
+
+```bash
+python src/main.py
+# POST http://localhost:8000/ask  {"question": "..."}
+# -> {"answer": "..."}
+```
+
+The FastAPI layer is useful for programmatic access or embedding the system into another service. It is not used by the public demo.
+
+## Guardrails
+
+The LLM is instructed via the system prompt to:
+
+- Use **only** the provided context.
+- Never use external knowledge.
+- Reply with a fixed refusal when the answer is not in the context:
+  > *I don't have enough information to answer this question.*
+
+Because the model is small, occasional hallucinations are still possible. The demo is intended to illustrate the pipeline, not to be a production-grade assistant.
 
 ## Logs
 
-Logs are written to the logs/ folder inside the project. The logger creates daily files with debug and short formats. Check those files for detailed startup, embedding, and model-loading information.
+The application now logs **only to stdout** (console). There is no file logging. This is by design, because Streamlit Cloud captures stdout in its log viewer.
 
-## Troubleshooting
 
-- If documents are not found: create a documents/ directory in the project root and add plain .txt files.
-- If model loading fails: check network access and the mapped cache folder permissions. Review logs/log\__date_.log for detailed errors.
-- If FAISS or embeddings fail: ensure NUM_CHUNKS and memory constraints are appropriate for your environment.
+## Reduced demo note
 
-If you need to run in an air-gapped environment, pre-download and place the model files under the configured cache directory before starting the containers.
+The public demo uses the same pipeline as the local version but with a reduced configuration:
+
+- The LLM is quantised to Q4, which fits within the free-tier RAM budget.
+- The corpus is a five-document sample (Fake Corporation), not a production corpus.
+- The embedding model is a small multilingual model.
+
+The code supports larger models and larger corpora without modification; only the environment variables in `src/config/env_config.py` need to change.
+
+## Roadmap
+
+- Dockerisation (in progress; not yet implemented in the repository).
+- Multi-query retrieval (expand the user question into several sub-queries before ranking).
+- Cross-encoder reranking of retrieved chunks.
+- Hybrid retrieval (BM25 + dense).
 
 ---
 
-For more details on the internals, inspect the source files under src/functions (config, embeddings, generative_model, documents_processing).
+For more details on the internals, inspect the source files under `src/`.
