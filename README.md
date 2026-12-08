@@ -2,7 +2,9 @@
 
 A retrieval-augmented generation system that runs entirely locally on CPU. The system indexes plain-text documents, builds embeddings with SentenceTransformers, stores vectors in a FAISS index, and uses a local GGUF LLM to answer queries using only the retrieved context. No external API calls are made, and no data leaves the machine. Everything with less than 1GB of RAM.
 
-**Live demo:** [https://cpu-rag-system.streamlit.app/](https://cpu-rag-system.streamlit.app/)
+![Demo GIF](assets/demo.gif)
+
+[Jump into the live demo](https://cpu-rag-system.streamlit.app/)
 
 ## Table of contents
 
@@ -137,6 +139,8 @@ To use your own corpus, replace the contents of `documents/` and restart the app
 ## Interfaces
 
 ### Streamlit UI (primary)
+
+![Demo screenshot](assets/screenshot.png)
 
 ```bash
 streamlit run app.py
