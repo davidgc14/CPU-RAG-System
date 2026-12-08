@@ -20,6 +20,15 @@ st.markdown(
       .stDeployButton { display: none; }
       [data-testid="stSidebar"] { display: none; }
       [data-testid="stSidebarCollapsedControl"] { display: none; }
+
+      /* Red de seguridad para embed */
+      [data-testid="stStatusWidget"] { display: none; }
+      .stApp > footer { display: none; }
+      .viewerBadge_container__1QSob { display: none; }
+      #viewerBadge { display: none; }
+      [class*="viewerBadge"] { display: none; }
+      [class*="StreamlitFooter"] { display: none; }
+
       .block-container { padding-top: 1.5rem; padding-bottom: 1.5rem; }
     </style>
     """,
