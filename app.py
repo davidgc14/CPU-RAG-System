@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 import sys
 
-import src.config.env_config
+import src.config.env_config  # Base configuration before other imports
 
 st.set_page_config(
     page_title="Privacy-First RAG",
@@ -11,6 +11,7 @@ st.set_page_config(
     layout="centered",
 )
 
+# Visual cleanup: no menu, no header, no footer, no sidebar
 st.markdown(
     """
     <style>
@@ -32,24 +33,25 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Project paths
 PROJECT_ROOT = Path(__file__).resolve().parent
 os.environ["PROJECT_ROOT"] = str(PROJECT_ROOT)
 for path in (str(PROJECT_ROOT), str(PROJECT_ROOT / "src")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+# Model loading (once per process)
 with st.spinner("Loading models — first load can take up to 30 seconds…"):
     from src.modules.generative_model import answer_question
 
+# Suggested questions
 SUGGESTIONS = [
     "What annual leave do employees get?",
     "What approvals are needed for a NZD 75,000 purchase?",
     "What are the data breach notification obligations?",
 ]
 
-# ------------------------------------------------------------------
-# Estado de la sesión
-# ------------------------------------------------------------------
+# Session state defaults
 defaults = {
     "prev_pill": None,
     "last_pill": None,
@@ -67,7 +69,7 @@ for k, v in defaults.items():
         st.session_state[k] = v
 
 # ------------------------------------------------------------------
-# Cabecera
+# Header
 # ------------------------------------------------------------------
 head_left, head_right = st.columns([4, 1], vertical_alignment="center")
 with head_left:
@@ -88,9 +90,9 @@ with head_right:
         )
 
 # ------------------------------------------------------------------
-# Chips con preguntas sugeridas
+# Suggested question pills
 # ------------------------------------------------------------------
-# Si venimos de un clic en pill, reseteamos el widget ANTES de instanciarlo
+# If we came from a pill click, reset the widget BEFORE instantiating it
 if st.session_state.reset_pills:
     st.session_state.suggestion_pills = None
     st.session_state.reset_pills = False
@@ -104,7 +106,7 @@ suggestion = st.pills(
     label_visibility="collapsed",
 )
 
-# Detectar clic nuevo (no reruns con la misma pill seleccionada)
+# Detect a new click (not reruns with the same pill still selected)
 if suggestion and suggestion != st.session_state.last_pill:
     st.session_state.last_pill = suggestion
     st.session_state.pending_query = suggestion
@@ -113,14 +115,14 @@ if suggestion and suggestion != st.session_state.last_pill:
 elif suggestion is None:
     st.session_state.last_pill = None
 
-# Aplicar pending_query al text_input ANTES de instanciarlo
+# Apply pending_query to the text input BEFORE instantiating it
 if st.session_state.pending_query:
     st.session_state.question_input = st.session_state.pending_query
     st.session_state.autosubmit = True
     st.session_state.pending_query = None
 
 # ------------------------------------------------------------------
-# Input manual + botón Ask (sin form para permitir inyección desde session_state)
+# Manual input + Ask button (no form, so session_state can update the input)
 # ------------------------------------------------------------------
 col_q, col_b = st.columns([4, 1], vertical_alignment="bottom")
 with col_q:
@@ -134,7 +136,7 @@ with col_b:
     ask = st.button("Ask", type="primary", use_container_width=True)
 
 # ------------------------------------------------------------------
-# Decidir qué procesar
+# Decide what to process
 # ------------------------------------------------------------------
 current = (question or "").strip()
 to_process = None
@@ -147,14 +149,14 @@ elif ask and current:
 elif ask and not current:
     st.warning("Please type a question first.")
 elif current and current != st.session_state.last_submitted:
-    # Cubre el caso de pulsar Enter sin botón (sin form, Enter provoca rerun)
+    # Covers Enter without the button (no form, Enter triggers a rerun)
     to_process = current
 
 if to_process:
     st.session_state.last_submitted = to_process
 
 # ------------------------------------------------------------------
-# Procesar
+# Process
 # ------------------------------------------------------------------
 if to_process:
     try:
@@ -169,10 +171,9 @@ if to_process:
         else:
             st.session_state.answer = result
             st.session_state.sources = []
-        st.session_state.asked = to_process
 
 # ------------------------------------------------------------------
-# Mostrar resultado
+# Display result
 # ------------------------------------------------------------------
 show_sources = st.checkbox("Show retrieved sources", value=True)
 
