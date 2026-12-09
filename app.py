@@ -3,23 +3,14 @@ from pathlib import Path
 import os
 import sys
 
-# import logging
+import src.config.env_config
 
-# from src.config.log_config import setup_logging
-
-# setup_logging()
-# logger = logging.getLogger(__name__)
-
-import src.config.env_config  # execute basic config before importing other modules
-
-# set_page_config DEBE ser la primera llamada a Streamlit
 st.set_page_config(
     page_title="Privacy-First RAG",
     page_icon="🔒",
     layout="centered",
 )
 
-# Limpieza visual: sin menú, sin header, sin footer, sin sidebar
 st.markdown(
     """
     <style>
@@ -29,51 +20,54 @@ st.markdown(
       .stDeployButton { display: none; }
       [data-testid="stSidebar"] { display: none; }
       [data-testid="stSidebarCollapsedControl"] { display: none; }
-
-      /* Red de seguridad para embed */
       [data-testid="stStatusWidget"] { display: none; }
       .stApp > footer { display: none; }
       .viewerBadge_container__1QSob { display: none; }
       #viewerBadge { display: none; }
       [class*="viewerBadge"] { display: none; }
       [class*="StreamlitFooter"] { display: none; }
-
       .block-container { padding-top: 1.5rem; padding-bottom: 1.5rem; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Rutas del proyecto
 PROJECT_ROOT = Path(__file__).resolve().parent
 os.environ["PROJECT_ROOT"] = str(PROJECT_ROOT)
 for path in (str(PROJECT_ROOT), str(PROJECT_ROOT / "src")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-# Carga de modelos (una vez por proceso)
 with st.spinner("Loading models — first load can take up to 30 seconds…"):
     from src.modules.generative_model import answer_question
 
-# ------------------------------------------------------------------
-# Preguntas recomendadas (adaptadas al corpus de Fake Corporation)
-# ------------------------------------------------------------------
 SUGGESTIONS = [
     "What annual leave do employees get?",
     "What approvals are needed for a NZD 75,000 purchase?",
     "What are the data breach notification obligations?",
 ]
 
+# ------------------------------------------------------------------
 # Estado de la sesión
-if "prev_pill" not in st.session_state:
-    st.session_state.prev_pill = None
-if "answer" not in st.session_state:
-    st.session_state.answer = None
-    st.session_state.sources = None
-    st.session_state.asked = None
+# ------------------------------------------------------------------
+defaults = {
+    "prev_pill": None,
+    "last_pill": None,
+    "pending_query": None,
+    "reset_pills": False,
+    "autosubmit": False,
+    "last_submitted": None,
+    "answer": None,
+    "sources": None,
+    "asked": None,
+    "question_input": "",
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
 
 # ------------------------------------------------------------------
-# Cabecera: título + popover de info
+# Cabecera
 # ------------------------------------------------------------------
 head_left, head_right = st.columns([4, 1], vertical_alignment="center")
 with head_left:
@@ -96,6 +90,11 @@ with head_right:
 # ------------------------------------------------------------------
 # Chips con preguntas sugeridas
 # ------------------------------------------------------------------
+# Si venimos de un clic en pill, reseteamos el widget ANTES de instanciarlo
+if st.session_state.reset_pills:
+    st.session_state.suggestion_pills = None
+    st.session_state.reset_pills = False
+
 st.caption("Try one of these, or write your own below:")
 suggestion = st.pills(
     "Suggested questions",
@@ -105,41 +104,57 @@ suggestion = st.pills(
     label_visibility="collapsed",
 )
 
-# Detectar solo el momento del clic (no reruns posteriores con el chip aún seleccionado)
-pill_clicked = suggestion and suggestion != st.session_state.prev_pill
-st.session_state.prev_pill = suggestion
+# Detectar clic nuevo (no reruns con la misma pill seleccionada)
+if suggestion and suggestion != st.session_state.last_pill:
+    st.session_state.last_pill = suggestion
+    st.session_state.pending_query = suggestion
+    st.session_state.reset_pills = True
+    st.rerun()
+elif suggestion is None:
+    st.session_state.last_pill = None
+
+# Aplicar pending_query al text_input ANTES de instanciarlo
+if st.session_state.pending_query:
+    st.session_state.question_input = st.session_state.pending_query
+    st.session_state.autosubmit = True
+    st.session_state.pending_query = None
 
 # ------------------------------------------------------------------
-# Input manual + botón Ask (dentro de un form para que Enter envíe)
+# Input manual + botón Ask (sin form para permitir inyección desde session_state)
 # ------------------------------------------------------------------
-with st.form("ask_form", clear_on_submit=False):
-    col_q, col_b = st.columns([4, 1], vertical_alignment="bottom")
-    with col_q:
-        question = st.text_input(
-            "Your question",
-            placeholder="e.g. Who is the Data Protection Officer?",
-            label_visibility="collapsed",
-            key="question_input",
-        )
-    with col_b:
-        ask = st.form_submit_button(
-            "Ask", type="primary", use_container_width=True
-        )
+col_q, col_b = st.columns([4, 1], vertical_alignment="bottom")
+with col_q:
+    question = st.text_input(
+        "Your question",
+        placeholder="e.g. Who is the Data Protection Officer?",
+        label_visibility="collapsed",
+        key="question_input",
+    )
+with col_b:
+    ask = st.button("Ask", type="primary", use_container_width=True)
 
 # ------------------------------------------------------------------
 # Decidir qué procesar
 # ------------------------------------------------------------------
+current = (question or "").strip()
 to_process = None
-if pill_clicked:
-    to_process = suggestion
-if ask:
-    if question.strip():
-        to_process = question.strip()   # el envío manual tiene prioridad
-    elif not pill_clicked:
-        st.warning("Please type a question first.")
+
+if st.session_state.autosubmit and current:
+    to_process = current
+    st.session_state.autosubmit = False
+elif ask and current:
+    to_process = current
+elif ask and not current:
+    st.warning("Please type a question first.")
+elif current and current != st.session_state.last_submitted:
+    # Cubre el caso de pulsar Enter sin botón (sin form, Enter provoca rerun)
+    to_process = current
+
+if to_process:
+    st.session_state.last_submitted = to_process
 
 # ------------------------------------------------------------------
-# Procesar + persistir resultado
+# Procesar
 # ------------------------------------------------------------------
 if to_process:
     try:
@@ -162,10 +177,7 @@ if to_process:
 show_sources = st.checkbox("Show retrieved sources", value=True)
 
 if st.session_state.answer:
-    if st.session_state.asked:
-        st.markdown(f"**Question:** {st.session_state.asked}")
-    st.markdown("**Answer**")
-    st.markdown(st.session_state.answer)
+    st.markdown(f"**Answer:**\t {st.session_state.answer}")
 
     if show_sources and st.session_state.sources:
         st.markdown("**Retrieved sources**")
